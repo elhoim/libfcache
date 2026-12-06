@@ -22,6 +22,7 @@ check_PROGRAMS = \
 
 fcache_test_cache_SOURCES = \
 	fcache_test_cache.c \
+	fcache_test_libcdata.h \
 	fcache_test_libcerror.h \
 	fcache_test_libfcache.h \
 	fcache_test_macros.h \
@@ -30,7 +31,23 @@ fcache_test_cache_SOURCES = \
 
 fcache_test_cache_LDADD = \
 	../libfcache/libfcache.la \
+	@LIBCDATA_LIBADD@ \
 	@LIBCERROR_LIBADD@
+
+if HAVE_GNU_LD_WRAP
+fcache_test_cache_LDFLAGS = \
+	-Wl,--wrap=libcdata_array_get_entry_by_index \
+	-Wl,--wrap=libcdata_array_set_entry_by_index \
+	-Wl,--wrap=libcdata_list_element_get_next_element \
+	-Wl,--wrap=libcdata_list_element_get_value \
+	-Wl,--wrap=libcdata_list_free \
+	-Wl,--wrap=libcdata_list_get_first_element \
+	-Wl,--wrap=libcdata_list_get_last_element \
+	-Wl,--wrap=libcdata_list_prepend_element \
+	-Wl,--wrap=libcdata_list_remove_element \
+	-Wl,--wrap=libfcache_cache_value_set_cache_index \
+	-Wl,--wrap=libfcache_cache_value_set_identifier
+endif
 
 fcache_test_cache_value_SOURCES = \
 	fcache_test_cache_value.c \

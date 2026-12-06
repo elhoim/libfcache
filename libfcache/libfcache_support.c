@@ -22,8 +22,6 @@
 #include <common.h>
 #include <types.h>
 
-#include <stdio.h>
-
 #include "libfcache_definitions.h"
 #include "libfcache_support.h"
 

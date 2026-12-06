@@ -261,11 +261,10 @@ int fcache_test_cache_value_free(
 {
 #if defined( __GNUC__ ) && !defined( LIBFCACHE_DLL_IMPORT )
 	uint8_t value_data[ 16 ];
-
-	libfcache_cache_value_t *cache_value = NULL;
 #endif
 
 	libcerror_error_t *error             = NULL;
+	libfcache_cache_value_t *cache_value = NULL;
 	int result                           = 0;
 
 #if defined( __GNUC__ ) && !defined( LIBFCACHE_DLL_IMPORT )
@@ -480,6 +479,27 @@ int fcache_test_cache_value_free(
 	libcerror_error_free(
 	 &error );
 
+	/* Test regular cases with a NULL cache value
+	 */
+	cache_value = NULL;
+
+	result = libfcache_cache_value_free(
+	          &cache_value,
+	          &error );
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FCACHE_TEST_ASSERT_IS_NULL(
+	 "cache_value",
+	 cache_value );
+
+	FCACHE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	return( 1 );
 
 on_error:
@@ -488,15 +508,13 @@ on_error:
 		libcerror_error_free(
 		 &error );
 	}
-#if defined( __GNUC__ ) && !defined( LIBFCACHE_DLL_IMPORT )
 	if( cache_value != NULL )
 	{
 		libfcache_cache_value_free(
 		 &cache_value,
 		 NULL );
 	}
-#endif
-	return( -1 );
+	return( 0 );
 }
 
 #if defined( __GNUC__ ) && !defined( LIBFCACHE_DLL_IMPORT )
@@ -1244,7 +1262,7 @@ int fcache_test_cache_value_set_value(
 	int (*value_free_function)(intptr_t **, libcerror_error_t **) = NULL;
 	libcerror_error_t *error                                      = NULL;
 	libfcache_cache_value_t *cache_value                          = NULL;
-	intptr_t *value                                               = 0;
+	intptr_t *value                                               = NULL;
 	int result                                                    = 0;
 
 	/* Initialize test
@@ -1300,6 +1318,42 @@ int fcache_test_cache_value_set_value(
 	 "error",
 	 error );
 
+	/* Test regular cases with a managed NULL value
+	 */
+	result = libfcache_cache_value_set_value(
+	          cache_value,
+	          NULL,
+	          &fcache_test_cache_value_free_function,
+	          LIBFCACHE_CACHE_VALUE_FLAG_MANAGED,
+	          &error );
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FCACHE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases with replacing a managed NULL value
+	 */
+	result = libfcache_cache_value_set_value(
+	          cache_value,
+	          (intptr_t *) value_data,
+	          &fcache_test_cache_value_free_function,
+	          LIBFCACHE_CACHE_VALUE_FLAG_MANAGED,
+	          &error );
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FCACHE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	/* Test regular cases with a non-managed value
 	 */
 	result = libfcache_cache_value_set_value(
@@ -1330,7 +1384,14 @@ int fcache_test_cache_value_set_value(
 
 	if( (intptr_t *) value != (intptr_t *) value_data )
 	{
-		fprintf( stdout, "%s:%d value (0x%08" PRIjx ") != value (0x%08" PRIjx ")\n", __FILE__, __LINE__, (intmax_t) value, (intmax_t) value_data );
+		fprintf(
+		 stdout,
+		 "%s:%d value (0x%08" PRIjx ") != value (0x%08" PRIjx ")\n",
+		 __FILE__,
+		 __LINE__,
+		 (intmax_t) value,
+		 (intmax_t) value_data );
+
 		goto on_error;
 	}
 

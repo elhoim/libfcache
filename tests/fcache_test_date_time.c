@@ -23,14 +23,128 @@
 #include <file_stream.h>
 #include <types.h>
 
+#if defined( HAVE_GNU_DL_DLSYM )
+#if !defined( __USE_GNU )
+#define __USE_GNU
+#define FCACHE_TEST_DEFINITION_GNU
+#endif
+
+#include <dlfcn.h>
+
+#if defined( FCACHE_TEST_DEFINITION_GNU )
+#undef __USE_GNU
+#undef FCACHE_TEST_DEFINITION_GNU
+#endif
+#endif /* defined( HAVE_GNU_DL_DLSYM ) */
+
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
 #include <stdlib.h>
+#endif
+
+#if defined( HAVE_SYS_TIME_H )
+#include <sys/time.h>
+#endif
+
+#include <time.h>
+
+#if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ )
+#define HAVE_FCACHE_TEST_FUNCTION_HOOK	1
 #endif
 
 #include "fcache_test_libcerror.h"
 #include "fcache_test_libfcache.h"
 #include "fcache_test_macros.h"
 #include "fcache_test_unused.h"
+
+#if defined( HAVE_FCACHE_TEST_FUNCTION_HOOK )
+
+#if defined( HAVE_CLOCK_GETTIME )
+
+static int (*fcache_test_real_clock_gettime)(clockid_t, struct timespec *) = NULL;
+
+int fcache_test_clock_gettime_attempts_before_fail                         = -1;
+
+/* Custom clock_gettime for testing error cases
+ * Returns 0 if successful or -1 on error
+ */
+int clock_gettime(
+     clockid_t clock_id,
+     struct timespec *time_structure )
+{
+	int result = 0;
+
+	if( fcache_test_real_clock_gettime == NULL )
+	{
+		fcache_test_real_clock_gettime = dlsym(
+		                                  RTLD_NEXT,
+		                                  "clock_gettime" );
+
+		if( fcache_test_real_clock_gettime == NULL )
+		{
+			return( -1 );
+		}
+	}
+	if( fcache_test_clock_gettime_attempts_before_fail == 0 )
+	{
+		fcache_test_clock_gettime_attempts_before_fail = -1;
+
+		return( -1 );
+	}
+	else if( fcache_test_clock_gettime_attempts_before_fail > 0 )
+	{
+		fcache_test_clock_gettime_attempts_before_fail--;
+	}
+	result = fcache_test_real_clock_gettime(
+	          clock_id,
+	          time_structure );
+
+	return( result );
+}
+
+#else
+
+static time_t (*fcache_test_real_time)(time_t *) = NULL;
+
+int fcache_test_time_attempts_before_fail        = -1;
+
+/* Custom time for testing error cases
+ * Returns the time or -1 on error
+ */
+time_t time(
+        time_t *tloc )
+{
+	time_t result_time = 0;
+
+	if( fcache_test_real_time == NULL )
+	{
+		fcache_test_real_time = dlsym(
+		                         RTLD_NEXT,
+		                         "time" );
+
+		if( fcache_test_real_time == NULL )
+		{
+			return( (time_t) -1 );
+		}
+	}
+	if( fcache_test_time_attempts_before_fail == 0 )
+	{
+		fcache_test_time_attempts_before_fail = -1;
+
+		return( (time_t) -1 );
+	}
+	else if( fcache_test_time_attempts_before_fail > 0 )
+	{
+		fcache_test_time_attempts_before_fail--;
+	}
+	result_time = fcache_test_real_time(
+	               tloc );
+
+	return( result_time );
+}
+
+#endif /* defined( HAVE_CLOCK_GETTIME ) */
+
+#endif /* defined( HAVE_FCACHE_TEST_FUNCTION_HOOK ) */
 
 #if !defined( LIBFCACHE_DLL_IMPORT )
 
@@ -74,6 +188,49 @@ int fcache_test_date_time_get_timestamp(
 
 	libcerror_error_free(
 	 &error );
+
+#if defined( HAVE_FCACHE_TEST_FUNCTION_HOOK )
+
+#if defined( HAVE_CLOCK_GETTIME )
+	/* Test libfcache_date_time_get_timestamp with clock_gettime failing
+	 */
+	fcache_test_clock_gettime_attempts_before_fail = 0;
+#else
+	/* Test libfcache_date_time_get_timestamp with time failing
+	 */
+	fcache_test_time_attempts_before_fail = 0;
+#endif
+
+	result = libfcache_date_time_get_timestamp(
+	          &timestamp,
+	          &error );
+
+#if defined( HAVE_CLOCK_GETTIME )
+	if( fcache_test_clock_gettime_attempts_before_fail != -1 )
+	{
+		fcache_test_clock_gettime_attempts_before_fail = -1;
+	}
+#else
+	if( fcache_test_time_attempts_before_fail != -1 )
+	{
+		fcache_test_time_attempts_before_fail = -1;
+	}
+#endif
+	else
+	{
+		FCACHE_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FCACHE_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_FCACHE_TEST_FUNCTION_HOOK ) */
 
 	return( 1 );
 

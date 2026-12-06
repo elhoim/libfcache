@@ -157,6 +157,9 @@ int libfcache_cache_get_number_of_cache_values(
      int *number_of_values,
      libfcache_error_t **error );
 
+/* Clears the cache value for the specific index
+ * Returns 1 if successful or -1 on error
+ */
 LIBFCACHE_EXTERN \
 int libfcache_cache_clear_value_by_index(
      libfcache_cache_t *cache,
@@ -185,7 +188,7 @@ int libfcache_cache_get_value_by_index(
      libfcache_cache_value_t **cache_value,
      libfcache_error_t **error );
 
-/* Sets the cache value for the identifer
+/* Sets the cache value for the identifier
  * Returns 1 if successful or -1 on error
  */
 LIBFCACHE_EXTERN \

@@ -46,9 +46,9 @@ DISTCLEANFILES = \
 	config.log \
 	libfcache.pc \
 	libfcache.spec \
+	po/Makevars \
 	Makefile \
-	Makefile.in \
-	po/Makevars
+	Makefile.in
 
 pkgconfigdir = $(libdir)/pkgconfig
 

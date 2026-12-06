@@ -72,7 +72,8 @@ int libfcache_date_time_get_timestamp(
 	*timestamp = ( (int64_t) time_structure.tv_sec * 1000000000 ) + time_structure.tv_nsec;
 
 #else
-	*timestamp = (int64_t) time( NULL );
+	*timestamp = (int64_t) time(
+	                        NULL );
 
 	if( *timestamp == (time_t) -1 )
 	{

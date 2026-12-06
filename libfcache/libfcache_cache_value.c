@@ -87,7 +87,10 @@ int libfcache_cache_value_initialize(
 		 "%s: unable to clear cache value.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 internal_cache_value );
+
+		return( -1 );
 	}
 	internal_cache_value->file_index = -1;
 	internal_cache_value->offset     = (off64_t) -1;
@@ -148,8 +151,8 @@ int libfcache_cache_value_free(
 					result = -1;
 				}
 				else if( internal_cache_value->value_free_function(
-					  &( internal_cache_value->value ),
-					  error ) != 1 )
+				          &( internal_cache_value->value ),
+				          error ) != 1 )
 				{
 					libcerror_error_set(
 					 error,
@@ -177,7 +180,7 @@ int libfcache_cache_value_clear(
      libcerror_error_t **error )
 {
 	libfcache_internal_cache_value_t *internal_cache_value = NULL;
-	static char *function                                  = "libfcache_cache_value_free";
+	static char *function                                  = "libfcache_cache_value_clear";
 
 	if( cache_value == NULL )
 	{

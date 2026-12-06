@@ -27,6 +27,7 @@
 #include <stdlib.h>
 #endif
 
+#include "fcache_test_libcdata.h"
 #include "fcache_test_libcerror.h"
 #include "fcache_test_libfcache.h"
 #include "fcache_test_macros.h"
@@ -34,6 +35,411 @@
 #include "fcache_test_unused.h"
 
 #include "../libfcache/libfcache_cache.h"
+
+#if defined( HAVE_GNU_LD_WRAP )
+
+int fcache_test_libcdata_array_get_entry_by_index_attempts_before_fail      = -1;
+int fcache_test_libcdata_array_set_entry_by_index_attempts_before_fail      = -1;
+int fcache_test_libcdata_list_element_get_next_element_attempts_before_fail = -1;
+int fcache_test_libcdata_list_element_get_value_attempts_before_fail        = -1;
+int fcache_test_libcdata_list_free_attempts_before_fail                     = -1;
+int fcache_test_libcdata_list_get_first_element_attempts_before_fail        = -1;
+int fcache_test_libcdata_list_get_last_element_attempts_before_fail         = -1;
+int fcache_test_libcdata_list_prepend_element_attempts_before_fail          = -1;
+int fcache_test_libcdata_list_remove_element_attempts_before_fail           = -1;
+int fcache_test_libfcache_cache_value_set_cache_index_attempts_before_fail  = -1;
+int fcache_test_libfcache_cache_value_set_identifier_attempts_before_fail   = -1;
+
+extern int __real_libcdata_array_get_entry_by_index(
+            libcdata_array_t *array,
+            int entry_index,
+            intptr_t **entry,
+            libcerror_error_t **error );
+
+extern int __real_libcdata_array_set_entry_by_index(
+            libcdata_array_t *array,
+            int entry_index,
+            intptr_t *entry,
+            libcerror_error_t **error );
+
+extern int __real_libcdata_list_element_get_next_element(
+            libcdata_list_element_t *element,
+            libcdata_list_element_t **next_element,
+            libcerror_error_t **error );
+
+extern int __real_libcdata_list_element_get_value(
+            libcdata_list_element_t *element,
+            intptr_t **value,
+            libcerror_error_t **error );
+
+extern int __real_libcdata_list_free(
+            libcdata_list_t **list,
+            int (*value_free_function)(
+                   intptr_t **value,
+                   libcerror_error_t **error ),
+            libcerror_error_t **error );
+
+extern int __real_libcdata_list_get_first_element(
+            libcdata_list_t *list,
+            libcdata_list_element_t **element,
+            libcerror_error_t **error );
+
+extern int __real_libcdata_list_get_last_element(
+            libcdata_list_t *list,
+            libcdata_list_element_t **element,
+            libcerror_error_t **error );
+
+extern int __real_libcdata_list_prepend_element(
+            libcdata_list_t *list,
+            libcdata_list_element_t *element,
+            libcerror_error_t **error );
+
+extern int __real_libcdata_list_remove_element(
+            libcdata_list_t *list,
+            libcdata_list_element_t *element_to_remove,
+            libcerror_error_t **error );
+
+extern int __real_libfcache_cache_value_set_cache_index(
+            libfcache_cache_value_t *cache_value,
+            int cache_index,
+            libcerror_error_t **error );
+
+extern int __real_libfcache_cache_value_set_identifier(
+            libfcache_cache_value_t *cache_value,
+            int file_index,
+            off64_t offset,
+            int64_t timestamp,
+            libcerror_error_t **error );
+
+/* Custom libcdata_array_get_entry_by_index for testing error cases
+ * Returns 1 if successful or -1 on error
+ */
+int __wrap_libcdata_array_get_entry_by_index(
+     libcdata_array_t *array,
+     int entry_index,
+     intptr_t **entry,
+     libcerror_error_t **error )
+{
+	int result = 0;
+
+	if( fcache_test_libcdata_array_get_entry_by_index_attempts_before_fail == 0 )
+	{
+		fcache_test_libcdata_array_get_entry_by_index_attempts_before_fail = -1;
+
+		return( -1 );
+	}
+	else if( fcache_test_libcdata_array_get_entry_by_index_attempts_before_fail > 0 )
+	{
+		fcache_test_libcdata_array_get_entry_by_index_attempts_before_fail--;
+	}
+	result = __real_libcdata_array_get_entry_by_index(
+	          array,
+	          entry_index,
+	          entry,
+	          error );
+
+	return( result );
+}
+
+/* Custom libcdata_array_set_entry_by_index for testing error cases
+ * Returns 1 if successful or -1 on error
+ */
+int __wrap_libcdata_array_set_entry_by_index(
+     libcdata_array_t *array,
+     int entry_index,
+     intptr_t *entry,
+     libcerror_error_t **error )
+{
+	int result = 0;
+
+	if( fcache_test_libcdata_array_set_entry_by_index_attempts_before_fail == 0 )
+	{
+		fcache_test_libcdata_array_set_entry_by_index_attempts_before_fail = -1;
+
+		return( -1 );
+	}
+	else if( fcache_test_libcdata_array_set_entry_by_index_attempts_before_fail > 0 )
+	{
+		fcache_test_libcdata_array_set_entry_by_index_attempts_before_fail--;
+	}
+	result = __real_libcdata_array_set_entry_by_index(
+	          array,
+	          entry_index,
+	          entry,
+	          error );
+
+	return( result );
+}
+
+/* Custom libcdata_list_element_get_next_element for testing error cases
+ * Returns 1 if successful or -1 on error
+ */
+int __wrap_libcdata_list_element_get_next_element(
+     libcdata_list_element_t *element,
+     libcdata_list_element_t **next_element,
+     libcerror_error_t **error )
+{
+	int result = 0;
+
+	if( fcache_test_libcdata_list_element_get_next_element_attempts_before_fail == 0 )
+	{
+		fcache_test_libcdata_list_element_get_next_element_attempts_before_fail = -1;
+
+		return( -1 );
+	}
+	else if( fcache_test_libcdata_list_element_get_next_element_attempts_before_fail > 0 )
+	{
+		fcache_test_libcdata_list_element_get_next_element_attempts_before_fail--;
+	}
+	result = __real_libcdata_list_element_get_next_element(
+	          element,
+	          next_element,
+	          error );
+
+	return( result );
+}
+
+/* Custom libcdata_list_element_get_value for testing error cases
+ * Returns 1 if successful or -1 on error
+ */
+int __wrap_libcdata_list_element_get_value(
+     libcdata_list_element_t *element,
+     intptr_t **value,
+     libcerror_error_t **error )
+{
+	int result = 0;
+
+	if( fcache_test_libcdata_list_element_get_value_attempts_before_fail == 0 )
+	{
+		fcache_test_libcdata_list_element_get_value_attempts_before_fail = -1;
+
+		return( -1 );
+	}
+	else if( fcache_test_libcdata_list_element_get_value_attempts_before_fail > 0 )
+	{
+		fcache_test_libcdata_list_element_get_value_attempts_before_fail--;
+	}
+	result = __real_libcdata_list_element_get_value(
+	          element,
+	          value,
+	          error );
+
+	return( result );
+}
+
+/* Custom libcdata_list_free for testing error cases
+ * Returns 1 if successful or -1 on error
+ */
+int __wrap_libcdata_list_free(
+     libcdata_list_t **list,
+     int (*value_free_function)(
+            intptr_t **value,
+            libcerror_error_t **error ),
+     libcerror_error_t **error )
+{
+	int result = 0;
+
+	if( fcache_test_libcdata_list_free_attempts_before_fail == 0 )
+	{
+		fcache_test_libcdata_list_free_attempts_before_fail = -1;
+
+		__real_libcdata_list_free(
+		 list,
+		 value_free_function,
+		 NULL );
+
+		return( -1 );
+	}
+	else if( fcache_test_libcdata_list_free_attempts_before_fail > 0 )
+	{
+		fcache_test_libcdata_list_free_attempts_before_fail--;
+	}
+	result = __real_libcdata_list_free(
+	          list,
+	          value_free_function,
+	          error );
+
+	return( result );
+}
+
+/* Custom libcdata_list_get_first_element for testing error cases
+ * Returns 1 if successful or -1 on error
+ */
+int __wrap_libcdata_list_get_first_element(
+     libcdata_list_t *list,
+     libcdata_list_element_t **element,
+     libcerror_error_t **error )
+{
+	int result = 0;
+
+	if( fcache_test_libcdata_list_get_first_element_attempts_before_fail == 0 )
+	{
+		fcache_test_libcdata_list_get_first_element_attempts_before_fail = -1;
+
+		return( -1 );
+	}
+	else if( fcache_test_libcdata_list_get_first_element_attempts_before_fail > 0 )
+	{
+		fcache_test_libcdata_list_get_first_element_attempts_before_fail--;
+	}
+	result = __real_libcdata_list_get_first_element(
+	          list,
+	          element,
+	          error );
+
+	return( result );
+}
+
+/* Custom libcdata_list_get_last_element for testing error cases
+ * Returns 1 if successful or -1 on error
+ */
+int __wrap_libcdata_list_get_last_element(
+     libcdata_list_t *list,
+     libcdata_list_element_t **element,
+     libcerror_error_t **error )
+{
+	int result = 0;
+
+	if( fcache_test_libcdata_list_get_last_element_attempts_before_fail == 0 )
+	{
+		fcache_test_libcdata_list_get_last_element_attempts_before_fail = -1;
+
+		return( -1 );
+	}
+	else if( fcache_test_libcdata_list_get_last_element_attempts_before_fail > 0 )
+	{
+		fcache_test_libcdata_list_get_last_element_attempts_before_fail--;
+	}
+	result = __real_libcdata_list_get_last_element(
+	          list,
+	          element,
+	          error );
+
+	return( result );
+}
+
+/* Custom libcdata_list_prepend_element for testing error cases
+ * Returns 1 if successful or -1 on error
+ */
+int __wrap_libcdata_list_prepend_element(
+     libcdata_list_t *list,
+     libcdata_list_element_t *element,
+     libcerror_error_t **error )
+{
+	int result = 0;
+
+	if( fcache_test_libcdata_list_prepend_element_attempts_before_fail == 0 )
+	{
+		fcache_test_libcdata_list_prepend_element_attempts_before_fail = -1;
+
+		__real_libcdata_list_prepend_element(
+		 list,
+		 element,
+		 NULL );
+
+		return( -1 );
+	}
+	else if( fcache_test_libcdata_list_prepend_element_attempts_before_fail > 0 )
+	{
+		fcache_test_libcdata_list_prepend_element_attempts_before_fail--;
+	}
+	result = __real_libcdata_list_prepend_element(
+	          list,
+	          element,
+	          error );
+
+	return( result );
+}
+
+/* Custom libcdata_list_remove_element for testing error cases
+ * Returns 1 if successful or -1 on error
+ */
+int __wrap_libcdata_list_remove_element(
+     libcdata_list_t *list,
+     libcdata_list_element_t *element_to_remove,
+     libcerror_error_t **error )
+{
+	int result = 0;
+
+	if( fcache_test_libcdata_list_remove_element_attempts_before_fail == 0 )
+	{
+		fcache_test_libcdata_list_remove_element_attempts_before_fail = -1;
+
+		return( -1 );
+	}
+	else if( fcache_test_libcdata_list_remove_element_attempts_before_fail > 0 )
+	{
+		fcache_test_libcdata_list_remove_element_attempts_before_fail--;
+	}
+	result = __real_libcdata_list_remove_element(
+	          list,
+	          element_to_remove,
+	          error );
+
+	return( result );
+}
+
+/* Custom libfcache_cache_value_set_cache_index for testing error cases
+ * Returns 1 if successful or -1 on error
+ */
+int __wrap_libfcache_cache_value_set_cache_index(
+     libfcache_cache_value_t *cache_value,
+     int cache_index,
+     libcerror_error_t **error )
+{
+	int result = 0;
+
+	if( fcache_test_libfcache_cache_value_set_cache_index_attempts_before_fail == 0 )
+	{
+		fcache_test_libfcache_cache_value_set_cache_index_attempts_before_fail = -1;
+
+		return( -1 );
+	}
+	else if( fcache_test_libfcache_cache_value_set_cache_index_attempts_before_fail > 0 )
+	{
+		fcache_test_libfcache_cache_value_set_cache_index_attempts_before_fail--;
+	}
+	result = __real_libfcache_cache_value_set_cache_index(
+	          cache_value,
+	          cache_index,
+	          error );
+
+	return( result );
+}
+
+/* Custom libfcache_cache_value_set_identifier for testing error cases
+ * Returns 1 if successful or -1 on error
+ */
+int __wrap_libfcache_cache_value_set_identifier(
+     libfcache_cache_value_t *cache_value,
+     int file_index,
+     off64_t offset,
+     int64_t timestamp,
+     libcerror_error_t **error )
+{
+	int result = 0;
+
+	if( fcache_test_libfcache_cache_value_set_identifier_attempts_before_fail == 0 )
+	{
+		fcache_test_libfcache_cache_value_set_identifier_attempts_before_fail = -1;
+
+		return( -1 );
+	}
+	else if( fcache_test_libfcache_cache_value_set_identifier_attempts_before_fail > 0 )
+	{
+		fcache_test_libfcache_cache_value_set_identifier_attempts_before_fail--;
+	}
+	result = __real_libfcache_cache_value_set_identifier(
+	          cache_value,
+	          file_index,
+	          offset,
+	          timestamp,
+	          error );
+
+	return( result );
+}
+
+#endif /* defined( HAVE_GNU_LD_WRAP ) */
 
 int fcache_test_cache_value_free_function_return_value = 1;
 
@@ -130,6 +536,23 @@ int fcache_test_cache_initialize(
 	          &error );
 
 	cache = NULL;
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCACHE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfcache_cache_initialize(
+	          &cache,
+	          0,
+	          &error );
 
 	FCACHE_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -278,8 +701,30 @@ on_error:
 int fcache_test_cache_free(
      void )
 {
+	uint8_t value_data[ 16 ];
+
 	libcerror_error_t *error = NULL;
+	libfcache_cache_t *cache = NULL;
 	int result               = 0;
+
+	/* Test regular cases
+	 */
+	result = libfcache_cache_free(
+	          &cache,
+	          &error );
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FCACHE_TEST_ASSERT_IS_NULL(
+	 "cache",
+	 cache );
+
+	FCACHE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 	/* Test error cases
 	 */
@@ -299,6 +744,118 @@ int fcache_test_cache_free(
 	libcerror_error_free(
 	 &error );
 
+	/* Test libfcache_cache_free when freeing a cache value fails
+	 */
+	result = libfcache_cache_initialize(
+	          &cache,
+	          16,
+	          &error );
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FCACHE_TEST_ASSERT_IS_NOT_NULL(
+	 "cache",
+	 cache );
+
+	FCACHE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfcache_cache_set_value_by_index(
+	          cache,
+	          0,
+	          0,
+	          0,
+	          0,
+	          (intptr_t *) value_data,
+	          &fcache_test_cache_value_free_function,
+	          LIBFCACHE_CACHE_VALUE_FLAG_MANAGED,
+	          &error );
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FCACHE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	fcache_test_cache_value_free_function_return_value = -1;
+
+	result = libfcache_cache_free(
+	          &cache,
+	          &error );
+
+	fcache_test_cache_value_free_function_return_value = 1;
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCACHE_TEST_ASSERT_IS_NULL(
+	 "cache",
+	 cache );
+
+	FCACHE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_GNU_LD_WRAP )
+
+	/* Test libfcache_cache_free when libcdata_list_free fails
+	 */
+	result = libfcache_cache_initialize(
+	          &cache,
+	          16,
+	          &error );
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FCACHE_TEST_ASSERT_IS_NOT_NULL(
+	 "cache",
+	 cache );
+
+	FCACHE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	fcache_test_libcdata_list_free_attempts_before_fail = 0;
+
+	result = libfcache_cache_free(
+	          &cache,
+	          &error );
+
+	fcache_test_libcdata_list_free_attempts_before_fail = -1;
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCACHE_TEST_ASSERT_IS_NULL(
+	 "cache",
+	 cache );
+
+	FCACHE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#endif /* defined( HAVE_GNU_LD_WRAP ) */
+
 	return( 1 );
 
 on_error:
@@ -306,6 +863,12 @@ on_error:
 	{
 		libcerror_error_free(
 		 &error );
+	}
+	if( cache != NULL )
+	{
+		libfcache_cache_free(
+		 &cache,
+		 NULL );
 	}
 	return( 0 );
 }
@@ -318,10 +881,14 @@ int fcache_test_cache_empty(
 {
 	uint8_t value_data[ 16 ];
 
-	libfcache_cache_t *cache   = NULL;
-	libcerror_error_t *error   = NULL;
-	int number_of_cache_values = 0;
-	int result                 = 0;
+	libcerror_error_t *error      = NULL;
+	libfcache_cache_t *cache      = NULL;
+	int number_of_cache_values    = 0;
+	int result                    = 0;
+
+#if defined( __GNUC__ ) && !defined( LIBFCACHE_DLL_IMPORT )
+	libcdata_list_t *entries_list = NULL;
+#endif
 
 	/* Initialize test
 	 */
@@ -434,6 +1001,76 @@ int fcache_test_cache_empty(
 	libcerror_error_free(
 	 &error );
 
+	/* Test libfcache_cache_empty when freeing a cache value fails
+	 */
+	result = libfcache_cache_set_value_by_index(
+	          cache,
+	          0,
+	          0,
+	          0,
+	          0,
+	          (intptr_t *) value_data,
+	          &fcache_test_cache_value_free_function,
+	          LIBFCACHE_CACHE_VALUE_FLAG_MANAGED,
+	          &error );
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FCACHE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	fcache_test_cache_value_free_function_return_value = -1;
+
+	result = libfcache_cache_empty(
+	          cache,
+	          &error );
+
+	fcache_test_cache_value_free_function_return_value = 1;
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCACHE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( __GNUC__ ) && !defined( LIBFCACHE_DLL_IMPORT )
+
+	/* Test libfcache_cache_empty with missing entries list
+	 */
+	entries_list = ( (libfcache_internal_cache_t *) cache )->entries_list;
+
+	( (libfcache_internal_cache_t *) cache )->entries_list = NULL;
+
+	result = libfcache_cache_empty(
+	          cache,
+	          &error );
+
+	( (libfcache_internal_cache_t *) cache )->entries_list = entries_list;
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCACHE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBFCACHE_DLL_IMPORT ) */
+
 	/* Clean up
 	 */
 	result = libfcache_cache_free(
@@ -480,6 +1117,10 @@ int fcache_test_cache_clone(
 	libfcache_cache_t *destination_cache = NULL;
 	libfcache_cache_t *source_cache      = NULL;
 	int result                           = 0;
+
+#if defined( __GNUC__ ) && !defined( LIBFCACHE_DLL_IMPORT )
+	libcdata_array_t *entries_array      = NULL;
+#endif
 
 	/* Initialize test
 	 */
@@ -595,6 +1236,39 @@ int fcache_test_cache_clone(
 
 	libcerror_error_free(
 	 &error );
+
+#if defined( __GNUC__ ) && !defined( LIBFCACHE_DLL_IMPORT )
+
+	/* Test libfcache_cache_clone with missing entries array
+	 */
+	entries_array = ( (libfcache_internal_cache_t *) source_cache )->entries_array;
+
+	( (libfcache_internal_cache_t *) source_cache )->entries_array = NULL;
+
+	result = libfcache_cache_clone(
+	          &destination_cache,
+	          source_cache,
+	          &error );
+
+	( (libfcache_internal_cache_t *) source_cache )->entries_array = entries_array;
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCACHE_TEST_ASSERT_IS_NULL(
+	 "destination_cache",
+	 destination_cache );
+
+	FCACHE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBFCACHE_DLL_IMPORT ) */
 
 #if defined( HAVE_FCACHE_TEST_MEMORY )
 
@@ -727,9 +1401,9 @@ int fcache_test_cache_resize(
 {
 	uint8_t value_data[ 16 ];
 
-	libfcache_cache_t *cache             = NULL;
 	libcerror_error_t *error             = NULL;
-	libfcache_cache_value_t *cache_value = 0;
+	libfcache_cache_t *cache             = NULL;
+	libfcache_cache_value_t *cache_value = NULL;
 	int result                           = 0;
 
 	/* Initialize test
@@ -903,8 +1577,8 @@ int fcache_test_cache_get_number_of_entries(
 {
 	uint8_t value_data[ 16 ];
 
-	libfcache_cache_t *cache = NULL;
 	libcerror_error_t *error = NULL;
+	libfcache_cache_t *cache = NULL;
 	int number_of_entries    = 0;
 	int result               = 0;
 
@@ -1049,8 +1723,8 @@ int fcache_test_cache_get_number_of_cache_values(
 {
 	uint8_t value_data[ 16 ];
 
-	libfcache_cache_t *cache   = NULL;
 	libcerror_error_t *error   = NULL;
+	libfcache_cache_t *cache   = NULL;
 	int number_of_cache_values = 0;
 	int result                 = 0;
 
@@ -1354,10 +2028,15 @@ int fcache_test_cache_get_value_by_identifier(
 {
 	uint8_t value_data[ 16 ];
 
-	libcerror_error_t *error             = NULL;
-	libfcache_cache_t *cache             = NULL;
-	libfcache_cache_value_t *cache_value = 0;
-	int result                           = 0;
+	libcerror_error_t *error              = NULL;
+	libfcache_cache_t *cache              = NULL;
+	libfcache_cache_value_t *cache_value  = NULL;
+	int result                            = 0;
+
+#if defined( __GNUC__ ) && !defined( LIBFCACHE_DLL_IMPORT )
+	libcdata_list_t *entries_list         = NULL;
+	libcdata_list_element_t *list_element = NULL;
+#endif
 
 	/* Initialize test
 	 */
@@ -1492,6 +2171,52 @@ int fcache_test_cache_get_value_by_identifier(
 	 "error",
 	 error );
 
+	/* A search with a non-matching file index, returns 0
+	 */
+	result = libfcache_cache_get_value_by_identifier(
+	          cache,
+	          1,
+	          0,
+	          0,
+	          &cache_value,
+	          &error );
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FCACHE_TEST_ASSERT_IS_NULL(
+	 "cache_value",
+	 cache_value );
+
+	FCACHE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* A search with a non-matching timestamp, returns 0
+	 */
+	result = libfcache_cache_get_value_by_identifier(
+	          cache,
+	          0,
+	          0,
+	          1,
+	          &cache_value,
+	          &error );
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FCACHE_TEST_ASSERT_IS_NULL(
+	 "cache_value",
+	 cache_value );
+
+	FCACHE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	/* Test error cases
 	 */
 	cache_value = NULL;
@@ -1544,6 +2269,251 @@ int fcache_test_cache_get_value_by_identifier(
 	libcerror_error_free(
 	 &error );
 
+#if defined( __GNUC__ ) && !defined( LIBFCACHE_DLL_IMPORT )
+
+	/* Test libfcache_cache_get_value_by_identifier with missing entries list
+	 */
+	entries_list = ( (libfcache_internal_cache_t *) cache )->entries_list;
+
+	( (libfcache_internal_cache_t *) cache )->entries_list = NULL;
+
+	result = libfcache_cache_get_value_by_identifier(
+	          cache,
+	          0,
+	          0,
+	          0,
+	          &cache_value,
+	          &error );
+
+	( (libfcache_internal_cache_t *) cache )->entries_list = entries_list;
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCACHE_TEST_ASSERT_IS_NULL(
+	 "cache_value",
+	 cache_value );
+
+	FCACHE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libfcache_cache_get_value_by_identifier with a NULL list element value
+	 */
+	result = libcdata_list_prepend_value(
+	          ( (libfcache_internal_cache_t *) cache )->entries_list,
+	          NULL,
+	          &error );
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FCACHE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfcache_cache_get_value_by_identifier(
+	          cache,
+	          0,
+	          0,
+	          0,
+	          &cache_value,
+	          &error );
+
+	if( libcdata_list_get_first_element(
+	     ( (libfcache_internal_cache_t *) cache )->entries_list,
+	     &list_element,
+	     NULL ) == 1 )
+	{
+		libcdata_list_remove_element(
+		 ( (libfcache_internal_cache_t *) cache )->entries_list,
+		 list_element,
+		 NULL );
+
+		libcdata_list_element_free(
+		 &list_element,
+		 NULL,
+		 NULL );
+	}
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCACHE_TEST_ASSERT_IS_NULL(
+	 "cache_value",
+	 cache_value );
+
+	FCACHE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBFCACHE_DLL_IMPORT ) */
+
+#if defined( HAVE_GNU_LD_WRAP )
+
+	/* Test libfcache_cache_get_value_by_identifier when libcdata_list_get_first_element fails
+	 */
+	fcache_test_libcdata_list_get_first_element_attempts_before_fail = 0;
+
+	result = libfcache_cache_get_value_by_identifier(
+	          cache,
+	          0,
+	          0,
+	          0,
+	          &cache_value,
+	          &error );
+
+	fcache_test_libcdata_list_get_first_element_attempts_before_fail = -1;
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCACHE_TEST_ASSERT_IS_NULL(
+	 "cache_value",
+	 cache_value );
+
+	FCACHE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libfcache_cache_get_value_by_identifier when libcdata_list_element_get_value fails
+	 */
+	fcache_test_libcdata_list_element_get_value_attempts_before_fail = 0;
+
+	result = libfcache_cache_get_value_by_identifier(
+	          cache,
+	          0,
+	          0,
+	          0,
+	          &cache_value,
+	          &error );
+
+	fcache_test_libcdata_list_element_get_value_attempts_before_fail = -1;
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCACHE_TEST_ASSERT_IS_NULL(
+	 "cache_value",
+	 cache_value );
+
+	FCACHE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libfcache_cache_get_value_by_identifier when libcdata_list_element_get_next_element fails
+	 */
+	fcache_test_libcdata_list_element_get_next_element_attempts_before_fail = 0;
+
+	result = libfcache_cache_get_value_by_identifier(
+	          cache,
+	          0,
+	          2,
+	          0,
+	          &cache_value,
+	          &error );
+
+	fcache_test_libcdata_list_element_get_next_element_attempts_before_fail = -1;
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCACHE_TEST_ASSERT_IS_NULL(
+	 "cache_value",
+	 cache_value );
+
+	FCACHE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libfcache_cache_get_value_by_identifier when libcdata_list_remove_element fails
+	 */
+	fcache_test_libcdata_list_remove_element_attempts_before_fail = 0;
+
+	result = libfcache_cache_get_value_by_identifier(
+	          cache,
+	          0,
+	          0,
+	          0,
+	          &cache_value,
+	          &error );
+
+	fcache_test_libcdata_list_remove_element_attempts_before_fail = -1;
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCACHE_TEST_ASSERT_IS_NULL(
+	 "cache_value",
+	 cache_value );
+
+	FCACHE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libfcache_cache_get_value_by_identifier when libcdata_list_prepend_element fails
+	 */
+	fcache_test_libcdata_list_prepend_element_attempts_before_fail = 0;
+
+	result = libfcache_cache_get_value_by_identifier(
+	          cache,
+	          0,
+	          0,
+	          0,
+	          &cache_value,
+	          &error );
+
+	fcache_test_libcdata_list_prepend_element_attempts_before_fail = -1;
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCACHE_TEST_ASSERT_IS_NULL(
+	 "cache_value",
+	 cache_value );
+
+	FCACHE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#endif /* defined( HAVE_GNU_LD_WRAP ) */
+
 	/* Clean up
 	 */
 	result = libfcache_cache_free(
@@ -1590,7 +2560,7 @@ int fcache_test_cache_get_value_by_index(
 
 	libcerror_error_t *error             = NULL;
 	libfcache_cache_t *cache             = NULL;
-	libfcache_cache_value_t *cache_value = 0;
+	libfcache_cache_value_t *cache_value = NULL;
 	int result                           = 0;
 
 	/* Initialize test
@@ -1793,17 +2763,25 @@ int fcache_test_cache_set_value_by_identifier(
 {
 	uint8_t value_data[ 16 ];
 
-	libcerror_error_t *error             = NULL;
-	libfcache_cache_t *cache             = NULL;
-	libfcache_cache_t *small_cache       = NULL;
-	libfcache_cache_value_t *cache_value = 0;
-	int number_of_cache_values           = 0;
-	int result                           = 0;
+	libcerror_error_t *error              = NULL;
+	libfcache_cache_t *cache              = NULL;
+	libfcache_cache_t *small_cache        = NULL;
+	libfcache_cache_value_t *cache_value  = NULL;
+	int number_of_cache_values            = 0;
+	int result                            = 0;
+
+#if defined( __GNUC__ ) && !defined( LIBFCACHE_DLL_IMPORT )
+	intptr_t *original_value              = NULL;
+	libcdata_array_t *entries_array       = NULL;
+	libcdata_list_t *entries_list         = NULL;
+	libcdata_list_element_t *list_element = NULL;
+	int cache_index                       = 0;
+#endif
 
 #if defined( HAVE_FCACHE_TEST_MEMORY )
-	int number_of_malloc_fail_tests = 2;
-	int test_number                 = 0;
-#endif /* defined( HAVE_FCACHE_TEST_MEMORY ) */
+	int number_of_malloc_fail_tests       = 2;
+	int test_number                       = 0;
+#endif
 
 	/* Initialize test
 	 */
@@ -1967,7 +2945,7 @@ int fcache_test_cache_set_value_by_identifier(
 	 "error",
 	 error );
 
-	cache_value = 0;
+	cache_value = NULL;
 
 	/* Test regular cases with a full cache.
 	 * Once the cache is full, a newly set value is stored
@@ -2184,6 +3162,275 @@ int fcache_test_cache_set_value_by_identifier(
 	 "error",
 	 error );
 
+#if defined( HAVE_GNU_LD_WRAP )
+
+	/* Test libfcache_cache_set_value_by_identifier on a full cache when libcdata_list_get_last_element fails
+	 */
+	fcache_test_libcdata_list_get_last_element_attempts_before_fail = 0;
+
+	result = libfcache_cache_set_value_by_identifier(
+	          small_cache,
+	          0,
+	          4,
+	          0,
+	          (intptr_t *) value_data,
+	          &fcache_test_cache_value_free_function,
+	          LIBFCACHE_CACHE_VALUE_FLAG_MANAGED,
+	          &error );
+
+	fcache_test_libcdata_list_get_last_element_attempts_before_fail = -1;
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCACHE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#endif /* defined( HAVE_GNU_LD_WRAP ) */
+
+#if defined( __GNUC__ ) && !defined( LIBFCACHE_DLL_IMPORT )
+
+	/* Test libfcache_cache_set_value_by_identifier on a full cache when the last list element value is NULL
+	 */
+	result = libcdata_list_get_last_element(
+	          ( (libfcache_internal_cache_t *) small_cache )->entries_list,
+	          &list_element,
+	          &error );
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FCACHE_TEST_ASSERT_IS_NOT_NULL(
+	 "list_element",
+	 list_element );
+
+	FCACHE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdata_list_element_get_value(
+	          list_element,
+	          &original_value,
+	          &error );
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FCACHE_TEST_ASSERT_IS_NOT_NULL(
+	 "original_value",
+	 original_value );
+
+	FCACHE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdata_list_element_set_value(
+	          list_element,
+	          NULL,
+	          &error );
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FCACHE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfcache_cache_set_value_by_identifier(
+	          small_cache,
+	          0,
+	          4,
+	          0,
+	          (intptr_t *) value_data,
+	          &fcache_test_cache_value_free_function,
+	          LIBFCACHE_CACHE_VALUE_FLAG_MANAGED,
+	          &error );
+
+	libcdata_list_element_set_value(
+	 list_element,
+	 original_value,
+	 NULL );
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCACHE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libfcache_cache_set_value_by_identifier on a full cache when the cache value has an out-of-bounds cache index
+	 */
+	result = libfcache_cache_value_get_cache_index(
+	          (libfcache_cache_value_t *) original_value,
+	          &cache_index,
+	          &error );
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FCACHE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfcache_cache_value_set_cache_index(
+	          (libfcache_cache_value_t *) original_value,
+	          -1,
+	          &error );
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FCACHE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfcache_cache_set_value_by_identifier(
+	          small_cache,
+	          0,
+	          4,
+	          0,
+	          (intptr_t *) value_data,
+	          &fcache_test_cache_value_free_function,
+	          LIBFCACHE_CACHE_VALUE_FLAG_MANAGED,
+	          &error );
+
+	libfcache_cache_value_set_cache_index(
+	 (libfcache_cache_value_t *) original_value,
+	 cache_index,
+	 NULL );
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCACHE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libfcache_cache_set_value_by_identifier on a full cache when the array entry is NULL
+	 */
+	result = libcdata_array_set_entry_by_index(
+	          ( (libfcache_internal_cache_t *) small_cache )->entries_array,
+	          cache_index,
+	          NULL,
+	          &error );
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FCACHE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfcache_cache_set_value_by_identifier(
+	          small_cache,
+	          0,
+	          4,
+	          0,
+	          (intptr_t *) value_data,
+	          &fcache_test_cache_value_free_function,
+	          LIBFCACHE_CACHE_VALUE_FLAG_MANAGED,
+	          &error );
+
+	libcdata_array_set_entry_by_index(
+	 ( (libfcache_internal_cache_t *) small_cache )->entries_array,
+	 cache_index,
+	 original_value,
+	 NULL );
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCACHE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libfcache_cache_set_value_by_identifier on an empty 0-entry cache
+	 */
+	result = libfcache_cache_empty(
+	          small_cache,
+	          &error );
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FCACHE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdata_array_resize(
+	          ( (libfcache_internal_cache_t *) small_cache )->entries_array,
+	          0,
+	          NULL,
+	          &error );
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FCACHE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfcache_cache_set_value_by_identifier(
+	          small_cache,
+	          0,
+	          4,
+	          0,
+	          (intptr_t *) value_data,
+	          &fcache_test_cache_value_free_function,
+	          LIBFCACHE_CACHE_VALUE_FLAG_MANAGED,
+	          &error );
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCACHE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBFCACHE_DLL_IMPORT ) */
+
 	/* Clean up
 	 */
 	result = libfcache_cache_free(
@@ -2203,7 +3450,7 @@ int fcache_test_cache_set_value_by_identifier(
 	 "error",
 	 error );
 
-	cache_value = 0;
+	cache_value = NULL;
 
 	/* Test error cases
 	 */
@@ -2258,6 +3505,171 @@ int fcache_test_cache_set_value_by_identifier(
 
 	libcerror_error_free(
 	 &error );
+
+#if defined( __GNUC__ ) && !defined( LIBFCACHE_DLL_IMPORT )
+
+	/* Test libfcache_cache_set_value_by_identifier with missing entries array
+	 */
+	entries_array = ( (libfcache_internal_cache_t *) cache )->entries_array;
+
+	( (libfcache_internal_cache_t *) cache )->entries_array = NULL;
+
+	result = libfcache_cache_set_value_by_identifier(
+	          cache,
+	          0,
+	          0,
+	          0,
+	          (intptr_t *) value_data,
+	          &fcache_test_cache_value_free_function,
+	          LIBFCACHE_CACHE_VALUE_FLAG_MANAGED,
+	          &error );
+
+	( (libfcache_internal_cache_t *) cache )->entries_array = entries_array;
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCACHE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libfcache_cache_set_value_by_identifier with missing entries list
+	 */
+	entries_list = ( (libfcache_internal_cache_t *) cache )->entries_list;
+
+	( (libfcache_internal_cache_t *) cache )->entries_list = NULL;
+
+	result = libfcache_cache_set_value_by_identifier(
+	          cache,
+	          0,
+	          0,
+	          0,
+	          (intptr_t *) value_data,
+	          &fcache_test_cache_value_free_function,
+	          LIBFCACHE_CACHE_VALUE_FLAG_MANAGED,
+	          &error );
+
+	( (libfcache_internal_cache_t *) cache )->entries_list = entries_list;
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCACHE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBFCACHE_DLL_IMPORT ) */
+
+#if defined( HAVE_GNU_LD_WRAP )
+
+	/* Test libfcache_cache_set_value_by_identifier when libcdata_array_get_entry_by_index fails
+	 */
+	fcache_test_libcdata_array_get_entry_by_index_attempts_before_fail = 0;
+
+	result = libfcache_cache_set_value_by_identifier(
+	          cache,
+	          0,
+	          4,
+	          0,
+	          (intptr_t *) value_data,
+	          &fcache_test_cache_value_free_function,
+	          LIBFCACHE_CACHE_VALUE_FLAG_MANAGED,
+	          &error );
+
+	fcache_test_libcdata_array_get_entry_by_index_attempts_before_fail = -1;
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCACHE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libfcache_cache_set_value_by_identifier when libfcache_cache_value_set_cache_index fails
+	 */
+	result = libfcache_cache_empty(
+	          cache,
+	          &error );
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FCACHE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	fcache_test_libfcache_cache_value_set_cache_index_attempts_before_fail = 0;
+
+	result = libfcache_cache_set_value_by_identifier(
+	          cache,
+	          0,
+	          0,
+	          0,
+	          (intptr_t *) value_data,
+	          &fcache_test_cache_value_free_function,
+	          LIBFCACHE_CACHE_VALUE_FLAG_MANAGED,
+	          &error );
+
+	fcache_test_libfcache_cache_value_set_cache_index_attempts_before_fail = -1;
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCACHE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libfcache_cache_set_value_by_identifier when libcdata_array_set_entry_by_index fails
+	 */
+	fcache_test_libcdata_array_set_entry_by_index_attempts_before_fail = 0;
+
+	result = libfcache_cache_set_value_by_identifier(
+	          cache,
+	          0,
+	          0,
+	          0,
+	          (intptr_t *) value_data,
+	          &fcache_test_cache_value_free_function,
+	          LIBFCACHE_CACHE_VALUE_FLAG_MANAGED,
+	          &error );
+
+	fcache_test_libcdata_array_set_entry_by_index_attempts_before_fail = -1;
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCACHE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#endif /* defined( HAVE_GNU_LD_WRAP ) */
 
 #if defined( HAVE_FCACHE_TEST_MEMORY )
 
@@ -2409,13 +3821,13 @@ int fcache_test_cache_set_value_by_index(
 
 	libcerror_error_t *error             = NULL;
 	libfcache_cache_t *cache             = NULL;
-	libfcache_cache_value_t *cache_value = 0;
+	libfcache_cache_value_t *cache_value = NULL;
 	int result                           = 0;
 
 #if defined( HAVE_FCACHE_TEST_MEMORY )
-	int number_of_malloc_fail_tests = 2;
-	int test_number                 = 0;
-#endif /* defined( HAVE_FCACHE_TEST_MEMORY ) */
+	int number_of_malloc_fail_tests      = 2;
+	int test_number                      = 0;
+#endif
 
 	/* Initialize test
 	 */
@@ -2544,6 +3956,120 @@ int fcache_test_cache_set_value_by_index(
 
 	libcerror_error_free(
 	 &error );
+
+	result = libfcache_cache_set_value_by_index(
+	          cache,
+	          -1,
+	          0,
+	          0,
+	          0,
+	          (intptr_t *) value_data,
+	          &fcache_test_cache_value_free_function,
+	          LIBFCACHE_CACHE_VALUE_FLAG_MANAGED,
+	          &error );
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCACHE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_GNU_LD_WRAP )
+
+	/* Test libfcache_cache_set_value_by_index when libfcache_cache_value_set_cache_index fails
+	 */
+	fcache_test_libfcache_cache_value_set_cache_index_attempts_before_fail = 0;
+
+	result = libfcache_cache_set_value_by_index(
+	          cache,
+	          1,
+	          0,
+	          1,
+	          0,
+	          (intptr_t *) value_data,
+	          &fcache_test_cache_value_free_function,
+	          LIBFCACHE_CACHE_VALUE_FLAG_MANAGED,
+	          &error );
+
+	fcache_test_libfcache_cache_value_set_cache_index_attempts_before_fail = -1;
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCACHE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libfcache_cache_set_value_by_index when libcdata_array_set_entry_by_index fails
+	 */
+	fcache_test_libcdata_array_set_entry_by_index_attempts_before_fail = 0;
+
+	result = libfcache_cache_set_value_by_index(
+	          cache,
+	          1,
+	          0,
+	          1,
+	          0,
+	          (intptr_t *) value_data,
+	          &fcache_test_cache_value_free_function,
+	          LIBFCACHE_CACHE_VALUE_FLAG_MANAGED,
+	          &error );
+
+	fcache_test_libcdata_array_set_entry_by_index_attempts_before_fail = -1;
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCACHE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libfcache_cache_set_value_by_index when libfcache_cache_value_set_identifier fails
+	 */
+	fcache_test_libfcache_cache_value_set_identifier_attempts_before_fail = 0;
+
+	result = libfcache_cache_set_value_by_index(
+	          cache,
+	          0,
+	          0,
+	          0,
+	          0,
+	          (intptr_t *) value_data,
+	          &fcache_test_cache_value_free_function,
+	          LIBFCACHE_CACHE_VALUE_FLAG_MANAGED,
+	          &error );
+
+	fcache_test_libfcache_cache_value_set_identifier_attempts_before_fail = -1;
+
+	FCACHE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCACHE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#endif /* defined( HAVE_GNU_LD_WRAP ) */
 
 #if defined( HAVE_FCACHE_TEST_MEMORY )
 
