@@ -2,7 +2,7 @@ AC_PREREQ([2.71])
 
 AC_INIT(
   [libfcache],
-  [20261203],
+  [20261217],
   [https://github.com/libyal/libfcache/issues])
 
 AC_CONFIG_SRCDIR(
