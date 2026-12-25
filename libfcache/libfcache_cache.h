@@ -50,7 +50,49 @@ struct libfcache_internal_cache
 	/* The number of cache values
 	 */
 	int number_of_cache_values;
+
+	/* The lookup table, which maps an identifier to a cache value
+	 * only used when the cache contains more than LIBFCACHE_MAXIMUM_NUMBER_OF_SCANNED_VALUES
+	 */
+	libfcache_internal_cache_value_t **lookup_table;
+
+	/* The number of slots in the lookup table, which is a power of 2
+	 */
+	int lookup_table_size;
+
+	/* Value to indicate the lookup table should be rebuilt before it is used
+	 */
+	uint8_t rebuild_lookup_table;
 };
+
+uint32_t libfcache_internal_cache_get_lookup_table_index(
+          libfcache_internal_cache_t *internal_cache,
+          int file_index,
+          off64_t offset,
+          int64_t timestamp );
+
+int libfcache_internal_cache_rebuild_lookup_table(
+     libfcache_internal_cache_t *internal_cache,
+     int number_of_cache_values,
+     libcerror_error_t **error );
+
+int libfcache_internal_cache_get_list_element_by_identifier(
+     libfcache_internal_cache_t *internal_cache,
+     int number_of_cache_values,
+     int file_index,
+     off64_t offset,
+     int64_t timestamp,
+     libcdata_list_element_t **list_element,
+     libcerror_error_t **error );
+
+int libfcache_internal_cache_set_value_identifier(
+     libfcache_internal_cache_t *internal_cache,
+     libcdata_list_element_t *list_element,
+     libfcache_cache_value_t *cache_value,
+     int file_index,
+     off64_t offset,
+     int64_t timestamp,
+     libcerror_error_t **error );
 
 LIBFCACHE_EXTERN \
 int libfcache_cache_initialize(

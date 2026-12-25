@@ -54,5 +54,10 @@ enum LIBFCACHE_CACHE_VALUE_FLAGS
 
 #endif /* !defined( HAVE_LOCAL_LIBFCACHE ) */
 
+/* The maximum number of cache values for which the entries list is scanned
+ * instead of using the lookup table
+ */
+#define LIBFCACHE_MAXIMUM_NUMBER_OF_SCANNED_VALUES		16
+
 #endif /* !defined( _LIBFCACHE_INTERNAL_DEFINITIONS_H ) */
 
