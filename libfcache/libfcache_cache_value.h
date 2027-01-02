@@ -26,6 +26,7 @@
 #include <types.h>
 
 #include "libfcache_extern.h"
+#include "libfcache_libcdata.h"
 #include "libfcache_libcerror.h"
 #include "libfcache_types.h"
 
@@ -66,6 +67,20 @@ struct libfcache_internal_cache_value
 	/* The flags
 	 */
 	uint8_t flags;
+
+	/* The corresponding element in the entries list of the cache
+	 * only set when the cache value is in the lookup table of the cache
+	 */
+	libcdata_list_element_t *list_element;
+
+	/* The next cache value in the same slot of the lookup table of the cache
+	 */
+	libfcache_internal_cache_value_t *next_lookup_value;
+
+	/* Reference to the value of the cache to indicate the lookup table should be rebuilt
+	 * or NULL if the cache value is not in the lookup table
+	 */
+	uint8_t *rebuild_lookup_table;
 };
 
 int libfcache_cache_value_initialize(

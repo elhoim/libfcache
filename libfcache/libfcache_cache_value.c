@@ -195,6 +195,10 @@ int libfcache_cache_value_clear(
 	}
 	internal_cache_value = (libfcache_internal_cache_value_t *) cache_value;
 
+	if( internal_cache_value->rebuild_lookup_table != NULL )
+	{
+		*( internal_cache_value->rebuild_lookup_table ) = 1;
+	}
 	if( memory_set(
 	     internal_cache_value,
 	     0,
@@ -347,6 +351,10 @@ int libfcache_cache_value_set_identifier(
 	}
 	internal_cache_value = (libfcache_internal_cache_value_t *) cache_value;
 
+	if( internal_cache_value->rebuild_lookup_table != NULL )
+	{
+		*( internal_cache_value->rebuild_lookup_table ) = 1;
+	}
 	internal_cache_value->file_index = file_index;
 	internal_cache_value->offset     = offset;
 	internal_cache_value->timestamp  = timestamp;

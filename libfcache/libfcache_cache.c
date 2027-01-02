@@ -30,6 +30,384 @@
 #include "libfcache_libcerror.h"
 #include "libfcache_types.h"
 
+/* Retrieves the index of the lookup table slot for the file index, offset and timestamp
+ * Returns the lookup table index
+ */
+uint32_t libfcache_internal_cache_get_lookup_table_index(
+          libfcache_internal_cache_t *internal_cache,
+          int file_index,
+          off64_t offset,
+          int64_t timestamp )
+{
+	uint64_t hash_value = 0;
+
+	hash_value  = (uint64_t) offset ^ (uint64_t) timestamp;
+	hash_value ^= hash_value >> 32;
+	hash_value += (uint32_t) file_index;
+	hash_value *= 0x9e3779b1UL;
+
+	return( (uint32_t) ( hash_value >> 14 ) & ( (uint32_t) internal_cache->lookup_table_size - 1 ) );
+}
+
+/* Rebuilds the lookup table from the entries list
+ * Returns 1 if successful or -1 on error
+ */
+int libfcache_internal_cache_rebuild_lookup_table(
+     libfcache_internal_cache_t *internal_cache,
+     int number_of_cache_values,
+     libcerror_error_t **error )
+{
+	libcdata_list_element_t *list_element                  = NULL;
+	libfcache_internal_cache_value_t *internal_cache_value = NULL;
+	static char *function                                  = "libfcache_internal_cache_rebuild_lookup_table";
+	void *reallocation                                     = NULL;
+	uint32_t lookup_table_index                            = 0;
+	int lookup_table_size                                  = 64;
+
+	if( internal_cache == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid cache.",
+		 function );
+
+		return( -1 );
+	}
+	if( ( number_of_cache_values < 0 )
+	 || ( number_of_cache_values > ( INT_MAX / 4 ) ) )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_VALUE_OUT_OF_BOUNDS,
+		 "%s: invalid number of cache values value out of bounds.",
+		 function );
+
+		return( -1 );
+	}
+	/* Leave room for the number of cache values to double before the lookup table needs to grow
+	 */
+	while( lookup_table_size < ( number_of_cache_values * 2 ) )
+	{
+		lookup_table_size *= 2;
+	}
+	if( lookup_table_size > internal_cache->lookup_table_size )
+	{
+		reallocation = memory_reallocate(
+		                internal_cache->lookup_table,
+		                sizeof( libfcache_internal_cache_value_t * ) * lookup_table_size );
+
+		if( reallocation == NULL )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_MEMORY,
+			 LIBCERROR_MEMORY_ERROR_INSUFFICIENT,
+			 "%s: unable to resize lookup table.",
+			 function );
+
+			return( -1 );
+		}
+		internal_cache->lookup_table      = (libfcache_internal_cache_value_t **) reallocation;
+		internal_cache->lookup_table_size = lookup_table_size;
+	}
+	/* The lookup table cannot be used until it has been filled successfully
+	 */
+	internal_cache->rebuild_lookup_table = 1;
+
+	if( memory_set(
+	     internal_cache->lookup_table,
+	     0,
+	     sizeof( libfcache_internal_cache_value_t * ) * internal_cache->lookup_table_size ) == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_MEMORY,
+		 LIBCERROR_MEMORY_ERROR_SET_FAILED,
+		 "%s: unable to clear lookup table.",
+		 function );
+
+		return( -1 );
+	}
+	/* Add the cache values from last to first so that, if an identifier is used more than once,
+	 * the cache value closest to the start of the entries list is found first
+	 */
+	if( libcdata_list_get_last_element(
+	     internal_cache->entries_list,
+	     &list_element,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+		 "%s: unable to retrieve last list element.",
+		 function );
+
+		return( -1 );
+	}
+	while( list_element != NULL )
+	{
+		if( libcdata_list_element_get_value(
+		     list_element,
+		     (intptr_t **) &internal_cache_value,
+		     error ) != 1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+			 "%s: unable to retrieve cache value from list element.",
+			 function );
+
+			return( -1 );
+		}
+		lookup_table_index = libfcache_internal_cache_get_lookup_table_index(
+		                      internal_cache,
+		                      internal_cache_value->file_index,
+		                      internal_cache_value->offset,
+		                      internal_cache_value->timestamp );
+
+		internal_cache_value->list_element         = list_element;
+		internal_cache_value->next_lookup_value    = internal_cache->lookup_table[ lookup_table_index ];
+		internal_cache_value->rebuild_lookup_table = &( internal_cache->rebuild_lookup_table );
+
+		internal_cache->lookup_table[ lookup_table_index ] = internal_cache_value;
+
+		if( libcdata_list_element_get_previous_element(
+		     list_element,
+		     &list_element,
+		     error ) != 1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+			 "%s: unable to retrieve previous list element.",
+			 function );
+
+			return( -1 );
+		}
+	}
+	internal_cache->rebuild_lookup_table = 0;
+
+	return( 1 );
+}
+
+/* Retrieves the first list element that matches the file index, offset and timestamp from the lookup table
+ * Returns 1 if successful, 0 if no such value or -1 on error
+ */
+int libfcache_internal_cache_get_list_element_by_identifier(
+     libfcache_internal_cache_t *internal_cache,
+     int number_of_cache_values,
+     int file_index,
+     off64_t offset,
+     int64_t timestamp,
+     libcdata_list_element_t **list_element,
+     libcerror_error_t **error )
+{
+	libfcache_internal_cache_value_t *internal_cache_value = NULL;
+	static char *function                                  = "libfcache_internal_cache_get_list_element_by_identifier";
+	uint32_t lookup_table_index                            = 0;
+
+	if( internal_cache == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid cache.",
+		 function );
+
+		return( -1 );
+	}
+	if( list_element == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid list element.",
+		 function );
+
+		return( -1 );
+	}
+	*list_element = NULL;
+
+	if( ( internal_cache->rebuild_lookup_table != 0 )
+	 || ( number_of_cache_values > internal_cache->lookup_table_size ) )
+	{
+		if( libfcache_internal_cache_rebuild_lookup_table(
+		     internal_cache,
+		     number_of_cache_values,
+		     error ) != 1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+			 "%s: unable to rebuild lookup table.",
+			 function );
+
+			return( -1 );
+		}
+	}
+	lookup_table_index = libfcache_internal_cache_get_lookup_table_index(
+	                      internal_cache,
+	                      file_index,
+	                      offset,
+	                      timestamp );
+
+	internal_cache_value = internal_cache->lookup_table[ lookup_table_index ];
+
+	while( internal_cache_value != NULL )
+	{
+		if( ( internal_cache_value->file_index == file_index )
+		 && ( internal_cache_value->offset == offset )
+		 && ( internal_cache_value->timestamp == timestamp ) )
+		{
+			*list_element = internal_cache_value->list_element;
+
+			return( 1 );
+		}
+		internal_cache_value = internal_cache_value->next_lookup_value;
+	}
+	return( 0 );
+}
+
+/* Sets the identifier of a cache value and updates the lookup table accordingly
+ * The list element should be the first or last element of the entries list
+ * or NULL if the position of the cache value in the entries list is not known
+ * Returns 1 if successful or -1 on error
+ */
+int libfcache_internal_cache_set_value_identifier(
+     libfcache_internal_cache_t *internal_cache,
+     libcdata_list_element_t *list_element,
+     libfcache_cache_value_t *cache_value,
+     int file_index,
+     off64_t offset,
+     int64_t timestamp,
+     libcerror_error_t **error )
+{
+	libcdata_list_element_t *first_element                 = NULL;
+	libfcache_internal_cache_value_t **lookup_value        = NULL;
+	libfcache_internal_cache_value_t *internal_cache_value = NULL;
+	static char *function                                  = "libfcache_internal_cache_set_value_identifier";
+	uint32_t lookup_table_index                            = 0;
+
+	if( internal_cache == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid cache.",
+		 function );
+
+		return( -1 );
+	}
+	internal_cache_value = (libfcache_internal_cache_value_t *) cache_value;
+
+	if( list_element == NULL )
+	{
+		internal_cache->rebuild_lookup_table = 1;
+	}
+	if( ( internal_cache->rebuild_lookup_table == 0 )
+	 && ( internal_cache_value->rebuild_lookup_table != NULL ) )
+	{
+		lookup_table_index = libfcache_internal_cache_get_lookup_table_index(
+		                      internal_cache,
+		                      internal_cache_value->file_index,
+		                      internal_cache_value->offset,
+		                      internal_cache_value->timestamp );
+
+		lookup_value = &( internal_cache->lookup_table[ lookup_table_index ] );
+
+		while( ( *lookup_value != NULL )
+		    && ( *lookup_value != internal_cache_value ) )
+		{
+			lookup_value = &( ( *lookup_value )->next_lookup_value );
+		}
+		if( *lookup_value == NULL )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_VALUE_MISSING,
+			 "%s: missing cache value in lookup table.",
+			 function );
+
+			goto on_error;
+		}
+		*lookup_value = internal_cache_value->next_lookup_value;
+
+		internal_cache_value->rebuild_lookup_table = NULL;
+	}
+	if( libfcache_cache_value_set_identifier(
+	     cache_value,
+	     file_index,
+	     offset,
+	     timestamp,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set identifier in cache value.",
+		 function );
+
+		goto on_error;
+	}
+	if( internal_cache->rebuild_lookup_table == 0 )
+	{
+		if( libcdata_list_get_first_element(
+		     internal_cache->entries_list,
+		     &first_element,
+		     error ) != 1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+			 "%s: unable to retrieve first list element.",
+			 function );
+
+			goto on_error;
+		}
+		lookup_table_index = libfcache_internal_cache_get_lookup_table_index(
+		                      internal_cache,
+		                      file_index,
+		                      offset,
+		                      timestamp );
+
+		lookup_value = &( internal_cache->lookup_table[ lookup_table_index ] );
+
+		/* Maintain the order of the entries list for cache values with the same identifier
+		 */
+		if( list_element != first_element )
+		{
+			while( *lookup_value != NULL )
+			{
+				lookup_value = &( ( *lookup_value )->next_lookup_value );
+			}
+		}
+		internal_cache_value->list_element         = list_element;
+		internal_cache_value->next_lookup_value    = *lookup_value;
+		internal_cache_value->rebuild_lookup_table = &( internal_cache->rebuild_lookup_table );
+
+		*lookup_value = internal_cache_value;
+	}
+	return( 1 );
+
+on_error:
+	internal_cache->rebuild_lookup_table = 1;
+
+	return( -1 );
+}
+
 /* Creates a cache
  * Make sure the value cache is referencing, is set to NULL
  * Returns 1 if successful or -1 on error
@@ -133,6 +511,8 @@ int libfcache_cache_initialize(
 
 		goto on_error;
 	}
+	internal_cache->rebuild_lookup_table = 1;
+
 	*cache = (libfcache_cache_t *) internal_cache;
 
 	return( 1 );
@@ -208,6 +588,11 @@ int libfcache_cache_free(
 
 			result = -1;
 		}
+		if( internal_cache->lookup_table != NULL )
+		{
+			memory_free(
+			 internal_cache->lookup_table );
+		}
 		memory_free(
 		 internal_cache );
 	}
@@ -266,6 +651,7 @@ int libfcache_cache_empty(
 		return( -1 );
 	}
 	internal_cache->number_of_cache_values = 0;
+	internal_cache->rebuild_lookup_table   = 1;
 
 	return( 1 );
 }
@@ -382,6 +768,8 @@ int libfcache_cache_resize(
 
 		return( -1 );
 	}
+	internal_cache->rebuild_lookup_table = 1;
+
 	return( 1 );
 }
 
@@ -585,7 +973,28 @@ int libfcache_cache_get_value_by_identifier(
 
 		return( -1 );
 	}
-	if( libcdata_list_get_first_element(
+	if( number_of_cache_values > LIBFCACHE_MAXIMUM_NUMBER_OF_SCANNED_VALUES )
+	{
+		if( libfcache_internal_cache_get_list_element_by_identifier(
+		     internal_cache,
+		     number_of_cache_values,
+		     file_index,
+		     offset,
+		     timestamp,
+		     &list_element,
+		     error ) == -1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+			 "%s: unable to retrieve list element from lookup table.",
+			 function );
+
+			return( -1 );
+		}
+	}
+	else if( libcdata_list_get_first_element(
 	     internal_cache->entries_list,
 	     &list_element,
 	     error ) != 1 )
@@ -751,6 +1160,7 @@ int libfcache_cache_set_value_by_identifier(
 {
 	libcdata_list_element_t *list_element      = NULL;
 	libfcache_cache_value_t *cache_value       = NULL;
+	libfcache_cache_value_t *last_cache_value  = NULL;
 	libfcache_cache_value_t *safe_cache_value  = NULL;
 	libfcache_internal_cache_t *internal_cache = NULL;
 	static char *function                      = "libfcache_cache_set_value_by_identifier";
@@ -887,6 +1297,21 @@ int libfcache_cache_set_value_by_identifier(
 			}
 			cache_value      = safe_cache_value;
 			safe_cache_value = NULL;
+
+			if( libcdata_list_get_first_element(
+			     internal_cache->entries_list,
+			     &list_element,
+			     error ) != 1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+				 "%s: unable to retrieve first list element.",
+				 function );
+
+				goto on_error;
+			}
 		}
 	}
 	else
@@ -919,6 +1344,8 @@ int libfcache_cache_set_value_by_identifier(
 
 			goto on_error;
 		}
+		last_cache_value = cache_value;
+
 		if( libfcache_cache_value_get_cache_index(
 		     cache_value,
 		     &cache_entry_index,
@@ -949,8 +1376,16 @@ int libfcache_cache_set_value_by_identifier(
 
 			goto on_error;
 		}
+		/* Only use the position of the list element if it contains the cache value
+		 */
+		if( cache_value != last_cache_value )
+		{
+			list_element = NULL;
+		}
 	}
-	if( libfcache_cache_value_set_identifier(
+	if( libfcache_internal_cache_set_value_identifier(
+	     internal_cache,
+	     list_element,
 	     cache_value,
 	     file_index,
 	     offset,
@@ -1112,6 +1547,8 @@ int libfcache_cache_set_value_by_index(
 		}
 		cache_value      = safe_cache_value;
 		safe_cache_value = NULL;
+
+		internal_cache->rebuild_lookup_table = 1;
 	}
 	if( libfcache_cache_value_set_value(
 	     cache_value,
